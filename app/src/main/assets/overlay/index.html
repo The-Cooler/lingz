@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>灵指</title>
+  <style>
+    :root,
+    :root[data-theme="dark"] {
+      --hud-text: #f8fafc;
+      --hud-text-secondary: #cbd5e1;
+      --hud-text-muted: #94a3b8;
+      --hud-capsule-bg: rgba(15, 23, 42, 0.88);
+      --hud-capsule-border: rgba(148, 163, 184, 0.35);
+      --hud-capsule-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+      --hud-capsule-brand: #e2e8f0;
+      --hud-card-bg: rgba(15, 23, 42, 0.88);
+      --hud-card-border: rgba(148, 163, 184, 0.28);
+      --hud-card-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      --hud-divider: rgba(148, 163, 184, 0.18);
+      --hud-brand-accent: #34d399;
+      --hud-badge-bg: rgba(51, 65, 85, 0.85);
+      --hud-badge-text: #cbd5e1;
+      --hud-hdr-btn-bg: rgba(255, 255, 255, 0.12);
+      --hud-hdr-btn-text: #e2e8f0;
+      --hud-drawer-bg: rgba(30, 41, 59, 0.84);
+      --hud-drawer-border: rgba(148, 163, 184, 0.22);
+      --hud-pipeline-item-bg: rgba(15, 23, 42, 0.78);
+      --hud-pipeline-name: #f1f5f9;
+      --hud-annot-bg: rgba(14, 116, 144, 0.45);
+      --hud-annot-border: rgba(56, 189, 248, 0.65);
+      --hud-annot-text: #e0f2fe;
+      --hud-annot-btn-bg: #7dd3fc;
+      --hud-annot-btn-text: #0f172a;
+      --hud-bubble-user-bg: rgba(37, 99, 235, 0.90);
+      --hud-bubble-user-text: #ffffff;
+      --hud-bubble-assistant-bg: rgba(30, 41, 59, 0.92);
+      --hud-bubble-assistant-border: rgba(148, 163, 184, 0.24);
+      --hud-bubble-assistant-text: #f1f5f9;
+      --hud-bubble-step-bg: rgba(51, 65, 85, 0.58);
+      --hud-bubble-step-text: #cbd5e1;
+      --hud-bubble-badge-text: #7dd3fc;
+      --hud-status-bar-bg: rgba(30, 41, 59, 0.58);
+      --hud-error-bg: rgba(127, 29, 29, 0.90);
+      --hud-error-border: rgba(248, 113, 113, 0.75);
+      --hud-error-text: #fee2e2;
+      --hud-human-bg: rgba(146, 64, 14, 0.72);
+      --hud-human-border: rgba(251, 191, 36, 0.78);
+      --hud-human-text: #fef3c7;
+      --hud-patch-bg: rgba(120, 53, 15, 0.74);
+      --hud-patch-border: rgba(245, 158, 11, 0.72);
+      --hud-patch-text: #fef3c7;
+      --hud-snapshot-bg: rgba(30, 41, 59, 0.90);
+      --hud-snapshot-border: rgba(148, 163, 184, 0.30);
+      --hud-snapshot-title: #fcd34d;
+      --hud-input-bg: rgba(15, 23, 42, 0.92);
+      --hud-input-border: rgba(148, 163, 184, 0.36);
+      --hud-input-text: #ffffff;
+      --hud-input-placeholder: #94a3b8;
+      --hud-scrollbar-track: rgba(15, 23, 42, 0.25);
+      --hud-scrollbar-thumb: rgba(148, 163, 184, 0.42);
+    }
+
+    :root[data-theme="light"] {
+      --hud-text: #0f172a;
+      --hud-text-secondary: #334155;
+      --hud-text-muted: #64748b;
+      --hud-capsule-bg: rgba(255, 255, 255, 0.92);
+      --hud-capsule-border: rgba(148, 163, 184, 0.55);
+      --hud-capsule-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+      --hud-capsule-brand: #0f172a;
+      --hud-card-bg: rgba(248, 250, 252, 0.94);
+      --hud-card-border: rgba(148, 163, 184, 0.45);
+      --hud-card-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+      --hud-divider: rgba(148, 163, 184, 0.30);
+      --hud-brand-accent: #059669;
+      --hud-badge-bg: rgba(226, 232, 240, 0.95);
+      --hud-badge-text: #334155;
+      --hud-hdr-btn-bg: rgba(15, 23, 42, 0.08);
+      --hud-hdr-btn-text: #1e293b;
+      --hud-drawer-bg: rgba(241, 245, 249, 0.94);
+      --hud-drawer-border: rgba(148, 163, 184, 0.38);
+      --hud-pipeline-item-bg: rgba(255, 255, 255, 0.94);
+      --hud-pipeline-name: #0f172a;
+      --hud-annot-bg: rgba(224, 242, 254, 0.94);
+      --hud-annot-border: rgba(2, 132, 199, 0.55);
+      --hud-annot-text: #0c4a6e;
+      --hud-annot-btn-bg: #0284c7;
+      --hud-annot-btn-text: #ffffff;
+      --hud-bubble-user-bg: #2563eb;
+      --hud-bubble-user-text: #ffffff;
+      --hud-bubble-assistant-bg: rgba(255, 255, 255, 0.96);
+      --hud-bubble-assistant-border: rgba(148, 163, 184, 0.40);
+      --hud-bubble-assistant-text: #0f172a;
+      --hud-bubble-step-bg: rgba(226, 232, 240, 0.90);
+      --hud-bubble-step-text: #334155;
+      --hud-bubble-badge-text: #0369a1;
+      --hud-status-bar-bg: rgba(226, 232, 240, 0.72);
+      --hud-error-bg: rgba(254, 226, 226, 0.96);
+      --hud-error-border: rgba(220, 38, 38, 0.55);
+      --hud-error-text: #7f1d1d;
+      --hud-human-bg: rgba(254, 243, 199, 0.96);
+      --hud-human-border: rgba(217, 119, 6, 0.55);
+      --hud-human-text: #78350f;
+      --hud-patch-bg: rgba(254, 243, 199, 0.96);
+      --hud-patch-border: rgba(217, 119, 6, 0.55);
+      --hud-patch-text: #78350f;
+      --hud-snapshot-bg: rgba(255, 255, 255, 0.95);
+      --hud-snapshot-border: rgba(148, 163, 184, 0.42);
+      --hud-snapshot-title: #b45309;
+      --hud-input-bg: rgba(255, 255, 255, 0.96);
+      --hud-input-border: rgba(148, 163, 184, 0.55);
+      --hud-input-text: #0f172a;
+      --hud-input-placeholder: #64748b;
+      --hud-scrollbar-track: rgba(226, 232, 240, 0.45);
+      --hud-scrollbar-thumb: rgba(100, 116, 139, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    html, body {
+      background: transparent;
+      color: var(--hud-text);
+      padding: 2px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: var(--hud-scrollbar-track); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: var(--hud-scrollbar-thumb); border-radius: 999px; }
+
+    @keyframes lampBreath {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.22); opacity: 1; }
+    }
+
+    /* Default state: Skydive compact edge-docking capsule */
+    .capsule {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--hud-capsule-bg);
+      border: 1px solid var(--hud-capsule-border);
+      border-radius: 999px;
+      padding: 5px 8px 5px 9px;
+      box-shadow: var(--hud-capsule-shadow);
+      width: fit-content;
+      backdrop-filter: blur(10px);
+    }
+    .capsule.visible { display: inline-flex; }
+
+    .lamp {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: lampBreath 2.1s ease-in-out infinite;
+    }
+    .lamp.idle { background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.85); }
+    .lamp.running { background: #3b82f6; box-shadow: 0 0 8px rgba(59, 130, 246, 0.9); }
+    .lamp.waiting { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.9); }
+    .lamp.error { background: #ef4444; box-shadow: 0 0 9px rgba(239, 68, 68, 0.95); }
+
+    .capsule-brand {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--hud-capsule-brand);
+      letter-spacing: 0.3px;
+      padding-right: 2px;
+    }
+
+    .capsule-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #2563eb;
+      white-space: nowrap;
+    }
+    .capsule-btn.ptt-active { background: #059669; }
+    .capsule-btn.stop { background: #dc2626; padding: 4px 8px; }
+
+    /* Expanded state: Skydive translucent screen dialogue HUD */
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--hud-card-bg);
+      border: 1px solid var(--hud-card-border);
+      border-radius: 15px;
+      padding: 9px 10px;
+      width: 288px;
+      max-height: 410px;
+      box-shadow: var(--hud-card-shadow);
+      backdrop-filter: blur(12px);
+    }
+    .card.hidden { display: none; }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--hud-divider);
+      flex-shrink: 0;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+    .title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--hud-brand-accent);
+      flex-shrink: 0;
+    }
+    .state-badge {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--hud-badge-text);
+      background: var(--hud-badge-bg);
+      border-radius: 999px;
+      padding: 2px 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 108px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .hdr-btn {
+      background: var(--hud-hdr-btn-bg);
+      color: var(--hud-hdr-btn-text);
+      border: none;
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .hdr-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .hdr-btn.stop {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    /* Collapsible top tools drawer (collapsed by default) */
+    .tools-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 7px 8px;
+      background: var(--hud-drawer-bg);
+      border: 1px solid var(--hud-drawer-border);
+      border-radius: 10px;
+      max-height: 210px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .tools-drawer.open { display: flex; }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .section-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--hud-text-secondary);
+      margin-bottom: 4px;
+    }
+    .pipeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+    .pipeline-empty {
+      font-size: 10px;
+      color: var(--hud-text-muted);
+    }
+    .pipeline-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--hud-pipeline-item-bg);
+      border-radius: 7px;
+      padding: 4px 6px;
+    }
+    .pipeline-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .pipeline-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--hud-pipeline-name);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pipeline-scene {
+      font-size: 9.5px;
+      color: var(--hud-text-muted);
+    }
+    .pipeline-run-btn {
+      border: none;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #fff;
+      background: #059669;
+      flex-shrink: 0;
+    }
+    .pipeline-run-btn.running { background: #d97706; }
+
+    /* Persistent screen annotation indicator strip */
+    .annotation-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--hud-annot-bg);
+      border: 1px solid var(--hud-annot-border);
+      flex-shrink: 0;
+    }
+    .annotation-banner.visible { display: flex; }
+    .annotation-banner-text {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--hud-annot-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .annotation-clear-btn {
+      border: none;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--hud-annot-btn-text);
+      background: var(--hud-annot-btn-bg);
+      flex-shrink: 0;
+    }
+
+    /* Main scrollable multi-turn dialogue stream */
+    .chat-stream {
+      flex: 1;
+      min-height: 84px;
+      max-height: 196px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px 2px;
+      user-select: text;
+    }
+    .chat-empty {
+      font-size: 11px;
+      color: var(--hud-text-muted);
+      line-height: 1.45;
+      text-align: center;
+      padding: 18px 8px;
+    }
+    .bubble-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 92%;
+    }
+    .bubble-row.user { align-self: flex-end; align-items: flex-end; }
+    .bubble-row.assistant { align-self: flex-start; align-items: flex-start; }
+    .bubble-row.step { align-self: center; align-items: center; max-width: 96%; }
+
+    .bubble {
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .bubble-row.user .bubble {
+      background: var(--hud-bubble-user-bg);
+      color: var(--hud-bubble-user-text);
+      border-bottom-right-radius: 3px;
+    }
+    .bubble-row.assistant .bubble {
+      background: var(--hud-bubble-assistant-bg);
+      border: 1px solid var(--hud-bubble-assistant-border);
+      color: var(--hud-bubble-assistant-text);
+      border-bottom-left-radius: 3px;
+    }
+    .bubble-row.step .bubble {
+      background: var(--hud-bubble-step-bg);
+      color: var(--hud-bubble-step-text);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .bubble-badge {
+      margin-top: 3px;
+      font-size: 9.5px;
+      color: var(--hud-bubble-badge-text);
+      font-weight: 600;
+    }
+
+    /* Live single-line status + kill hint */
+    .live-status-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 4px 6px;
+      margin-bottom: 5px;
+      border-radius: 7px;
+      background: var(--hud-status-bar-bg);
+      flex-shrink: 0;
+    }
+    .status-line {
+      font-size: 10px;
+      color: var(--hud-text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kill-hint {
+      font-size: 9.5px;
+      color: var(--hud-text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Highlighted exception & human-in-the-loop cards */
+    .alert-card {
+      display: none;
+      border-radius: 9px;
+      padding: 6px 8px;
+      margin-bottom: 5px;
+      font-size: 10.5px;
+      line-height: 1.35;
+      word-break: break-word;
+      flex-shrink: 0;
+    }
+    .alert-card.visible { display: block; }
+    .alert-card.error {
+      background: var(--hud-error-bg);
+      border: 1px solid var(--hud-error-border);
+      color: var(--hud-error-text);
+    }
+    .alert-card.human {
+      background: var(--hud-human-bg);
+      border: 1px solid var(--hud-human-border);
+      color: var(--hud-human-text);
+    }
+    .alert-card.patch {
+      background: var(--hud-patch-bg);
+      border: 1px solid var(--hud-patch-border);
+      color: var(--hud-patch-text);
+      white-space: pre-wrap;
+    }
+
+    .snapshot-box {
+      display: none;
+      background: var(--hud-snapshot-bg);
+      border: 1px solid var(--hud-snapshot-border);
+      border-radius: 8px;
+      padding: 5px 7px;
+      margin-bottom: 5px;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+    .snapshot-box.visible { display: block; }
+    .snapshot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .snapshot-title {
+      color: var(--hud-snapshot-title);
+      font-weight: 600;
+    }
+    .snapshot-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-height: 56px;
+      overflow-y: auto;
+    }
+    .snap-btn {
+      border: none;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #fff;
+      background: #b45309;
+    }
+
+    /* Bottom fixed input composer */
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding-top: 4px;
+      border-top: 1px solid var(--hud-divider);
+      flex-shrink: 0;
+    }
+    .cmd-input {
+      flex: 1;
+      min-width: 0;
+      border-radius: 8px;
+      border: 1px solid var(--hud-input-border);
+      background: var(--hud-input-bg);
+      color: var(--hud-input-text);
+      padding: 6px 8px;
+      font-size: 11.5px;
+      user-select: text;
+    }
+    .cmd-input::placeholder {
+      color: var(--hud-input-placeholder);
+    }
+    button.action {
+      border: none;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      background: #2563eb;
+      white-space: nowrap;
+    }
+    button.action.green { background: #059669; }
+    button.action.warn { background: #d97706; }
+    button.action.danger { background: #dc2626; }
+    button.action.slate { background: #475569; }
+    button.action.recording { background: #be123c; }
+    .ptt-btn {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="floatingCapsule" class="capsule visible" onclick="handleCapsuleTap()">
+    <span id="capsuleLamp" class="lamp idle"></span>
+    <span class="capsule-brand">灵指</span>
+    <button id="capsuleQuickBtn" class="capsule-btn" onclick="handleQuickBtnClick(event)">对话</button>
+    <button id="capsuleStopBtn" class="capsule-btn stop" onclick="handleEmergencyClick(event)">急停</button>
+  </div>
+
+  <div id="card" class="card hidden">
+    <div class="header">
+      <div class="header-left">
+        <span id="cardLamp" class="lamp idle"></span>
+        <span class="title">灵指</span>
+        <span id="stateBadge" class="state-badge">待命中</span>
+      </div>
+      <div class="header-actions">
+        <button id="drawerToggleBtn" class="hdr-btn" onclick="toggleToolsDrawer()">工具</button>
+        <button class="hdr-btn" onclick="AndroidBridge.toggleCollapse()">收起</button>
+        <button class="hdr-btn stop" onclick="AndroidBridge.emergencyStop()">急停</button>
+      </div>
+    </div>
+
+    <div id="toolsDrawer" class="tools-drawer">
+      <div id="pipelineSection">
+        <div class="section-title">快捷任务</div>
+        <div id="pipelineList" class="pipeline-list">
+          <div class="pipeline-empty">暂无已存离线任务，可先录制并生成</div>
+        </div>
+      </div>
+      <div class="drawer-grid">
+        <button id="recordBtn" class="action" onclick="AndroidBridge.toggleRecording()">录制示教</button>
+        <button id="pinBtn" class="action warn" onclick="AndroidBridge.toggleAnnotation()">手动标点</button>
+        <button id="cardVadBtn" class="action slate" style="display:none;" onclick="AndroidBridge.toggleVoice()">持续监听</button>
+        <button class="action slate" onclick="handleNewConversation()">新建对话</button>
+        <button class="action danger" style="grid-column: span 2;" onclick="AndroidBridge.stopService()">退出助手</button>
+      </div>
+    </div>
+
+    <div id="annotationBanner" class="annotation-banner">
+      <span id="annotationBannerText" class="annotation-banner-text">已标出目标</span>
+      <button class="annotation-clear-btn" onclick="AndroidBridge.clearAnnotationHighlight()">清除标注</button>
+    </div>
+
+    <div id="chatStream" class="chat-stream">
+      <div class="chat-empty">可直接提问当前画面或下达指令，助手会结合屏幕实时回答或执行操作。</div>
+    </div>
+
+    <div class="live-status-bar">
+      <div id="status" class="status-line">待命中...</div>
+      <div id="killHint" class="kill-hint">急停：音量下键长按 (≥600ms)</div>
+    </div>
+
+    <div id="errorBox" class="alert-card error">
+      <div id="errorText" style="margin-bottom:4px;"></div>
+      <div style="font-size:10px;opacity:0.9;">可在下方输入框说明修复需求，或回滚历史快照。</div>
+    </div>
+
+    <div id="manualPinBox" class="alert-card human">
+      <div id="manualPinText" style="margin-bottom:5px;"></div>
+      <button class="action warn" style="width:100%" onclick="AndroidBridge.toggleAnnotation()">手动点选目标位置</button>
+    </div>
+
+    <div id="takeoverBox" class="alert-card human">
+      <div id="takeoverText" style="margin-bottom:5px;"></div>
+      <button class="action green" style="width:100%" onclick="AndroidBridge.resumeAfterTakeOver()">我已处理完，继续</button>
+    </div>
+
+    <div id="patchBox" class="alert-card patch">
+      <div id="patchText" style="margin-bottom:5px;"></div>
+      <div style="display:flex;gap:5px;">
+        <button class="action green" style="flex:2" onclick="AndroidBridge.confirmHotPatch()">确认热更新（先存快照）</button>
+        <button class="action warn" style="flex:1" onclick="AndroidBridge.discardHotPatch()">放弃补丁</button>
+      </div>
+    </div>
+
+    <div id="snapshotBox" class="snapshot-box">
+      <div class="snapshot-header">
+        <span id="snapshotTitle" class="snapshot-title">历史快照</span>
+        <button class="snap-btn" onclick="AndroidBridge.rollbackHotPatch()">一键回滚</button>
+      </div>
+      <div id="snapshotList" class="snapshot-list"></div>
+    </div>
+
+    <div class="composer">
+      <input id="cmdInput" class="cmd-input" placeholder="询问画面或输入操作指令..."
+        onfocus="AndroidBridge.setInputFocusable(true)"
+        onblur="AndroidBridge.setInputFocusable(false)"
+        onkeydown="if(event.key==='Enter')sendCmd()" />
+      <button class="action" onclick="sendCmd()">发送</button>
+      <button id="cardPttBtn" class="action green ptt-btn"
+        ontouchstart="handlePttTouchStart(event)"
+        ontouchend="handlePttTouchEnd(event)"
+        ontouchcancel="handlePttTouchEnd(event)"
+        onmousedown="handlePttMouseDown(event)"
+        onmouseup="handlePttMouseUp(event)"
+        onmouseleave="handlePttMouseUp(event)">按住说</button>
+    </div>
+  </div>
+
+  <script>
+    var pttActive = false;
+    var lastTouchEventMs = 0;
+    var currentVoiceMode = 'TEXT_ONLY';
+    var currentIsRecording = false;
+    var currentStepCount = 0;
+    var toolsDrawerOpen = false;
+    var currentChatMessages = [];
+
+    function handleCapsuleTap() {
+      AndroidBridge.toggleCollapse();
+    }
+
+    function handleEmergencyClick(ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      AndroidBridge.emergencyStop();
+    }
+
+    function handleQuickBtnClick(ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (currentVoiceMode === 'TEXT_ONLY') {
+        AndroidBridge.openTextCommand();
+      }
+    }
+
+    function toggleToolsDrawer(forceOpen) {
+      toolsDrawerOpen = (typeof forceOpen === 'boolean') ? forceOpen : !toolsDrawerOpen;
+      var drawer = document.getElementById('toolsDrawer');
+      var btn = document.getElementById('drawerToggleBtn');
+      if (toolsDrawerOpen) {
+        drawer.classList.add('open');
+        btn.classList.add('active');
+      } else {
+        drawer.classList.remove('open');
+        btn.classList.remove('active');
+      }
+    }
+
+    function handleNewConversation() {
+      toggleToolsDrawer(false);
+      AndroidBridge.clearConversation();
+    }
+
+    function beginPtt() {
+      if (pttActive || currentVoiceMode === 'TEXT_ONLY') return;
+      pttActive = true;
+      AndroidBridge.startPushToTalk();
+    }
+
+    function endPtt() {
+      if (!pttActive) return;
+      pttActive = false;
+      AndroidBridge.stopPushToTalk();
+    }
+
+    function handlePttTouchStart(ev) {
+      lastTouchEventMs = Date.now();
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (ev && ev.preventDefault) ev.preventDefault();
+      beginPtt();
+    }
+
+    function handlePttTouchEnd(ev) {
+      lastTouchEventMs = Date.now();
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (ev && ev.preventDefault) ev.preventDefault();
+      endPtt();
+    }
+
+    function handlePttMouseDown(ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (Date.now() - lastTouchEventMs < 500) return;
+      beginPtt();
+    }
+
+    function handlePttMouseUp(ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (Date.now() - lastTouchEventMs < 500) return;
+      endPtt();
+    }
+
+    function sendCmd() {
+      var el = document.getElementById('cmdInput');
+      if (el.value && el.value.trim().length > 0) {
+        var text = el.value.trim();
+        AndroidBridge.submitCommand(text);
+        el.value = '';
+        el.blur();
+      }
+    }
+
+    function bindQuickPttHandlers(btn, enable) {
+      if (enable) {
+        btn.ontouchstart = handlePttTouchStart;
+        btn.ontouchend = handlePttTouchEnd;
+        btn.ontouchcancel = handlePttTouchEnd;
+        btn.onmousedown = handlePttMouseDown;
+        btn.onmouseup = handlePttMouseUp;
+        btn.onmouseleave = handlePttMouseUp;
+      } else {
+        btn.ontouchstart = null;
+        btn.ontouchend = null;
+        btn.ontouchcancel = null;
+        btn.onmousedown = null;
+        btn.onmouseup = null;
+        btn.onmouseleave = null;
+      }
+    }
+
+    function renderChatMessages() {
+      var container = document.getElementById('chatStream');
+      if (!container) return;
+      container.innerHTML = '';
+      if (!Array.isArray(currentChatMessages) || currentChatMessages.length === 0) {
+        var empty = document.createElement('div');
+        empty.className = 'chat-empty';
+        empty.textContent = '可直接提问当前画面或下达指令，助手会结合屏幕实时回答或执行操作。';
+        container.appendChild(empty);
+        return;
+      }
+      for (var i = 0; i < currentChatMessages.length; i++) {
+        var msg = currentChatMessages[i];
+        var role = msg && msg.role ? msg.role : 'step';
+        var row = document.createElement('div');
+        row.className = 'bubble-row ' + role;
+
+        var bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.textContent = msg && msg.text ? msg.text : '';
+        row.appendChild(bubble);
+
+        if (msg && msg.badge) {
+          var badgeEl = document.createElement('div');
+          badgeEl.className = 'bubble-badge';
+          badgeEl.textContent = msg.badge;
+          row.appendChild(badgeEl);
+        }
+        container.appendChild(row);
+      }
+      container.scrollTop = container.scrollHeight;
+    }
+
+    window.setChatMessages = function(messages) {
+      currentChatMessages = Array.isArray(messages) ? messages : [];
+      renderChatMessages();
+    };
+
+    window.clearChatHistory = function() {
+      currentChatMessages = [];
+      renderChatMessages();
+    };
+
+    window.setAnnotationHighlight = function(active, label) {
+      var banner = document.getElementById('annotationBanner');
+      var textEl = document.getElementById('annotationBannerText');
+      if (!banner || !textEl) return;
+      if (active) {
+        textEl.textContent = '已标出目标' + (label ? ' · ' + label : '');
+        banner.classList.add('visible');
+      } else {
+        textEl.textContent = '已标出目标';
+        banner.classList.remove('visible');
+      }
+    };
+
+    window.setVoiceMode = function(mode) {
+      currentVoiceMode = mode || 'TEXT_ONLY';
+      var isTextOnly = currentVoiceMode === 'TEXT_ONLY';
+      var quickBtn = document.getElementById('capsuleQuickBtn');
+      var pttBtn = document.getElementById('cardPttBtn');
+      var vadBtn = document.getElementById('cardVadBtn');
+      if (isTextOnly) {
+        endPtt();
+        quickBtn.textContent = '对话';
+        quickBtn.classList.remove('ptt-active');
+        bindQuickPttHandlers(quickBtn, false);
+        if (pttBtn) pttBtn.style.display = 'none';
+        if (vadBtn) vadBtn.style.display = 'none';
+      } else {
+        quickBtn.textContent = '按住说';
+        quickBtn.classList.add('ptt-active');
+        bindQuickPttHandlers(quickBtn, true);
+        if (pttBtn) pttBtn.style.display = 'inline-block';
+        if (vadBtn) vadBtn.style.display = 'inline-block';
+      }
+    };
+
+    window.setVoiceListening = function(listening) {
+      var vadBtn = document.getElementById('cardVadBtn');
+      if (!vadBtn) return;
+      if (listening) {
+        vadBtn.textContent = '停止监听';
+        vadBtn.className = 'action warn';
+      } else {
+        vadBtn.textContent = '持续监听';
+        vadBtn.className = 'action slate';
+      }
+    };
+
+    window.setLampState = function(state) {
+      var cls = 'idle';
+      if (state === 'RUNNING') cls = 'running';
+      else if (state === 'WAITING_HUMAN') cls = 'waiting';
+      else if (state === 'ERROR') cls = 'error';
+      document.getElementById('capsuleLamp').className = 'lamp ' + cls;
+      document.getElementById('cardLamp').className = 'lamp ' + cls;
+    };
+
+    window.setStateBadge = function(text) {
+      document.getElementById('stateBadge').textContent = text || '待命中';
+    };
+
+    window.setIntent = function(text) {
+      // Intent status is reflected in chat bubbles and live status bar.
+    };
+
+    window.setStatus = function(text) {
+      document.getElementById('status').textContent = text || '';
+    };
+
+    window.setError = function(message) {
+      var box = document.getElementById('errorBox');
+      var textEl = document.getElementById('errorText');
+      if (message && message.length > 0) {
+        textEl.textContent = message;
+        box.classList.add('visible');
+      } else {
+        textEl.textContent = '';
+        box.classList.remove('visible');
+      }
+    };
+
+    window.setKillSwitchHint = function(hint) {
+      document.getElementById('killHint').textContent = '急停：' + (hint || '');
+    };
+
+    window.setTranscript = function(text) {
+      if (text) {
+        document.getElementById('status').textContent = (currentVoiceMode === 'TEXT_ONLY' ? '指令：' : '语音：') + text;
+      }
+    };
+
+    window.setPipelines = function(items) {
+      var list = document.getElementById('pipelineList');
+      list.innerHTML = '';
+      if (!Array.isArray(items) || items.length === 0) {
+        var empty = document.createElement('div');
+        empty.className = 'pipeline-empty';
+        empty.textContent = '暂无已存离线任务，可先录制并生成';
+        list.appendChild(empty);
+        return;
+      }
+      for (var i = 0; i < items.length; i++) {
+        (function(item) {
+          var row = document.createElement('div');
+          row.className = 'pipeline-item';
+
+          var meta = document.createElement('div');
+          meta.className = 'pipeline-meta';
+
+          var nameEl = document.createElement('div');
+          nameEl.className = 'pipeline-name';
+          nameEl.textContent = item.displayName || item.id;
+
+          var sceneEl = document.createElement('div');
+          sceneEl.className = 'pipeline-scene';
+          sceneEl.textContent = item.sceneLabel || '离线任务';
+
+          meta.appendChild(nameEl);
+          meta.appendChild(sceneEl);
+
+          var btn = document.createElement('button');
+          btn.className = item.isRunning ? 'pipeline-run-btn running' : 'pipeline-run-btn';
+          btn.textContent = item.isRunning ? '停止' : '开跑';
+          btn.onclick = function() {
+            if (item.isRunning) {
+              AndroidBridge.stopPipeline();
+            } else {
+              toggleToolsDrawer(false);
+              AndroidBridge.startPipeline(item.id);
+            }
+          };
+
+          row.appendChild(meta);
+          row.appendChild(btn);
+          list.appendChild(row);
+        })(items[i]);
+      }
+    };
+
+    window.setRecordingState = function(isRecording, stepCount) {
+      currentIsRecording = !!isRecording;
+      currentStepCount = stepCount || 0;
+      var btn = document.getElementById('recordBtn');
+      if (currentIsRecording) {
+        btn.textContent = '结束录制 · 第 ' + currentStepCount + ' 步';
+        btn.classList.add('recording');
+      } else {
+        btn.textContent = '录制示教';
+        btn.classList.remove('recording');
+      }
+    };
+
+    window.setAnnotationMode = function(enabled) {
+      var btn = document.getElementById('pinBtn');
+      btn.textContent = enabled ? '取消标点' : '手动标点';
+    };
+
+    window.setManualPinPrompt = function(reason) {
+      var box = document.getElementById('manualPinBox');
+      if (reason && reason.length > 0) {
+        document.getElementById('manualPinText').textContent = '需要手动标点：' + reason;
+        box.classList.add('visible');
+      } else {
+        document.getElementById('manualPinText').textContent = '';
+        box.classList.remove('visible');
+      }
+    };
+
+    window.setTakeOverPrompt = function(reason) {
+      var box = document.getElementById('takeoverBox');
+      if (reason && reason.length > 0) {
+        document.getElementById('takeoverText').textContent = '人工接管：' + reason;
+        box.classList.add('visible');
+      } else {
+        document.getElementById('takeoverText').textContent = '';
+        box.classList.remove('visible');
+      }
+    };
+
+    window.setPatchPrompt = function(summary) {
+      var box = document.getElementById('patchBox');
+      if (summary && summary.length > 0) {
+        document.getElementById('patchText').textContent = summary;
+        box.classList.add('visible');
+      } else {
+        document.getElementById('patchText').textContent = '';
+        box.classList.remove('visible');
+      }
+    };
+
+    window.setSnapshots = function(payload) {
+      var box = document.getElementById('snapshotBox');
+      var title = document.getElementById('snapshotTitle');
+      var list = document.getElementById('snapshotList');
+      list.innerHTML = '';
+      var pipeId = payload && payload.pipelineId ? payload.pipelineId : '';
+      var snaps = payload && Array.isArray(payload.snapshots) ? payload.snapshots : [];
+      if (!pipeId || snaps.length === 0) {
+        box.classList.remove('visible');
+        return;
+      }
+      title.textContent = '历史快照 (' + snaps.length + '个)';
+      for (var i = snaps.length - 1; i >= 0; i--) {
+        (function(snapId) {
+          var btn = document.createElement('button');
+          btn.className = 'snap-btn';
+          btn.textContent = '回滚 ' + snapId;
+          btn.onclick = function() {
+            AndroidBridge.rollbackSnapshot(snapId);
+          };
+          list.appendChild(btn);
+        })(snaps[i]);
+      }
+      box.classList.add('visible');
+    };
+
+    window.focusCommandInput = function() {
+      var el = document.getElementById('cmdInput');
+      if (el) {
+        el.focus();
+      }
+    };
+
+    window.setCollapsed = function(collapsed) {
+      var card = document.getElementById('card');
+      var capsule = document.getElementById('floatingCapsule');
+      if (collapsed) {
+        endPtt();
+        toggleToolsDrawer(false);
+        card.classList.add('hidden');
+        capsule.classList.add('visible');
+      } else {
+        card.classList.remove('hidden');
+        capsule.classList.remove('visible');
+      }
+    };
+
+    window.applyTheme = function(isDark) {
+      var theme = isDark ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    };
+
+    window.applyTheme(true);
+    window.setVoiceMode('TEXT_ONLY');
+    window.setCollapsed(true);
+  </script>
+</body>
+</html>

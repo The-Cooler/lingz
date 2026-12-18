@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+        显式放行本机与常见 .local 局域网主机名；
+        由于 Android XML <domain-config> 原生不支持 CIDR 网段（如 192.168.0.0/16、10.0.0.0/8、172.16.0.0/12），
+        为使真实家庭 192.168.x.x / 10.x.x.x / 172.16-31.x.x 局域网电脑算力不被 OS 误拦截，
+        传输层由 XML 受控放行并由客户端强制拦截器 PrivateNetworkCleartextInterceptor 零绕过锁死公网必须 HTTPS。
+    -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="true">local</domain>
+    </domain-config>
+
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

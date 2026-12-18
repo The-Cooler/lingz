@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">灵指</string>
+    <string name="accessibility_service_label">灵指触控</string>
+    <string name="accessibility_service_description">用于 Android 11+ 免弹窗截屏、无障碍覆盖层展示、拟人化点击与滑动手势执行以及物理音量下键急停。</string>
+</resources>
