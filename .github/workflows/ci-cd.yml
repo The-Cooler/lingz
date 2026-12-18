@@ -1,0 +1,274 @@
+name: LingZhi CI/CD
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - develop
+      - 'feature/**'
+      - 'bugfix/**'
+      - 'hotfix/**'
+      - 'release/**'
+      - 'chore/**'
+    tags:
+      - 'v*.*.*'
+  pull_request:
+    branches:
+      - main
+      - master
+      - develop
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') && github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  android-ci:
+    name: Build, Lint & Tests
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Ensure gradlew executable
+        run: chmod +x gradlew
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon --max-workers=2 --console=plain
+
+      - name: Run Lint, Debug & Release builds
+        run: ./gradlew lintDebug assembleDebug assembleRelease --no-daemon --max-workers=2 --console=plain
+
+      - name: Verify APK outputs & unit tests
+        run: |
+          python3 - <<'PY'
+          import glob, os, zipfile
+          import xml.etree.ElementTree as ET
+
+          xmls = sorted(glob.glob("app/build/test-results/testDebugUnitTest/TEST-*.xml"))
+          assert xmls, "Missing JUnit XML reports"
+          tot = sum(int(ET.parse(f).getroot().attrib.get("tests", 0)) for f in xmls)
+          fail = sum(int(ET.parse(f).getroot().attrib.get("failures", 0)) for f in xmls)
+          err = sum(int(ET.parse(f).getroot().attrib.get("errors", 0)) for f in xmls)
+          skip = sum(int(ET.parse(f).getroot().attrib.get("skipped", 0)) for f in xmls)
+          print(f"UNIT_TESTS: suites={len(xmls)} total={tot} failures={fail} errors={err} skipped={skip}")
+          assert fail == 0 and err == 0 and skip == 0 and tot > 0
+
+          rel_arm64 = "app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk"
+          assert os.path.isfile(rel_arm64), f"Missing {rel_arm64}"
+          arm64_mb = os.path.getsize(rel_arm64) / (1024 * 1024)
+          print(f"arm64-v8a Release APK size: {arm64_mb:.2f} MB")
+          assert arm64_mb <= 60.0, f"arm64-v8a Release APK exceeds 60 MB: {arm64_mb:.2f}"
+
+          with zipfile.ZipFile(rel_arm64) as z:
+              names = z.namelist()
+              assert "assets/models/silero_vad/silero_vad.onnx" in names, "Missing bundled Silero VAD ONNX asset"
+
+          onnx_src = glob.glob("app/src/**/*.onnx", recursive=True)
+          assert not onnx_src, f"ONNX binary committed in app/src: {onnx_src}"
+          PY
+
+      - name: Upload test & lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-and-lint-reports
+          retention-days: 14
+          path: |
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.*
+
+      - name: Upload ABI Split APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: lingzhi-ci-apks
+          retention-days: 14
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
+
+  debug-preview-release:
+    name: Publish Debug Pre-release APKs
+    needs: [android-ci, security-scan]
+    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download CI APK artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: lingzhi-ci-apks
+          path: ${{ runner.temp }}/ci-apks
+
+      - name: Stage renamed Debug APKs & checksums
+        run: |
+          OUT_DIR="${RUNNER_TEMP}/debug-release"
+          mkdir -p "${OUT_DIR}"
+          FOUND=0
+          while IFS= read -r -d '' apk; do
+            base="$(basename "${apk}" -debug.apk)"
+            abi="${base#app-}"
+            cp "${apk}" "${OUT_DIR}/lingzhi-debug-${abi}.apk"
+            FOUND=$((FOUND + 1))
+          done < <(find "${RUNNER_TEMP}/ci-apks" -type f -name "app-*-debug.apk" -print0)
+          if [ "${FOUND}" -eq 0 ]; then
+            echo "::error::No Debug APK files found in lingzhi-ci-apks artifact."
+            exit 1
+          fi
+          (cd "${OUT_DIR}" && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh "${OUT_DIR}"
+
+      - name: Update rolling debug-preview tag
+        run: |
+          git tag -f debug-preview "${GITHUB_SHA}"
+          git push -f origin refs/tags/debug-preview
+
+      - name: Publish Debug Pre-release to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: debug-preview
+          name: "灵指 Debug 预览包（${{ github.ref_name }}）"
+          prerelease: true
+          make_latest: "false"
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          body: |
+            自动构建的 Debug 预览安装包，可直接下载对应架构的 APK 安装体验。
+
+            - 分支：`${{ github.ref_name }}`
+            - 提交：`${{ github.sha }}`
+          files: |
+            ${{ runner.temp }}/debug-release/lingzhi-debug-*.apk
+            ${{ runner.temp }}/debug-release/SHA256SUMS.txt
+
+  security-scan:
+    name: Secret Scan
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  release-cd:
+    name: Signed Release APK & GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify annotated SemVer tag
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          if ! echo "${TAG_NAME}" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Release tag '${TAG_NAME}' must match ^v[0-9]+.[0-9]+.[0-9]+$"
+            exit 1
+          fi
+          if [ "$(git cat-file -t "refs/tags/${TAG_NAME}")" != "tag" ]; then
+            echo "::error::Release tag '${TAG_NAME}' must be an annotated tag (git tag -a)."
+            exit 1
+          fi
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Ensure gradlew executable
+        run: chmod +x gradlew
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run full verification & build Release APKs
+        run: ./gradlew testDebugUnitTest lintDebug assembleRelease --no-daemon --max-workers=2 --console=plain
+
+      - name: Verify signing secrets and sign ABI Release APKs
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "${KEYSTORE_B64}" ] || [ -z "${KEYSTORE_PASS}" ] || [ -z "${KEY_ALIAS}" ] || [ -z "${KEY_PASS}" ]; then
+            echo "::error::Missing ANDROID_KEYSTORE_* secrets for signed Release CD build."
+            exit 1
+          fi
+          KEYSTORE_PATH="${RUNNER_TEMP}/lingzhi-release.jks"
+          printf '%s' "${KEYSTORE_B64}" | base64 --decode > "${KEYSTORE_PATH}"
+          OUT_DIR="${RUNNER_TEMP}/signed-apks"
+          mkdir -p "${OUT_DIR}"
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BUILD_TOOLS="${SDK_ROOT}/build-tools/35.0.0"
+
+          for apk in app/build/outputs/apk/release/app-*-release-unsigned.apk; do
+            base="$(basename "${apk}" -release-unsigned.apk)"
+            abi="${base#app-}"
+            aligned="${RUNNER_TEMP}/${base}-aligned.apk"
+            signed="${OUT_DIR}/lingzhi-${TAG_NAME}-${abi}-release.apk"
+            "${BUILD_TOOLS}/zipalign" -p -f 4 "${apk}" "${aligned}"
+            "${BUILD_TOOLS}/apksigner" sign \
+              --ks "${KEYSTORE_PATH}" \
+              --ks-pass "env:KEYSTORE_PASS" \
+              --ks-key-alias "${KEY_ALIAS}" \
+              --key-pass "env:KEY_PASS" \
+              --out "${signed}" \
+              "${aligned}"
+            "${BUILD_TOOLS}/apksigner" verify --verbose "${signed}"
+          done
+          (cd "${OUT_DIR}" && sha256sum *.apk > SHA256SUMS.txt)
+
+      - name: Cleanup temporary keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/lingzhi-release.jks" "${RUNNER_TEMP}"/*-aligned.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            ${{ runner.temp }}/signed-apks/*.apk
+            ${{ runner.temp }}/signed-apks/SHA256SUMS.txt
