@@ -1,0 +1,29 @@
+# Gradle & build outputs
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+
+# Local IDE & SDK config
+local.properties
+.idea/
+*.iml
+
+# VCS & CodeGraph local index
+.codegraph/
+
+# Android binaries & signing secrets
+*.apk
+*.aab
+*.dex
+*.jks
+*.keystore
+keystore.properties
+
+# ONNX large model binaries & generated assets (never commit to VCS)
+*.onnx
+app/build/generated/assets/
+
+# Read-only reference dumps
+references/
